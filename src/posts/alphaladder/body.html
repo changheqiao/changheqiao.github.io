@@ -1,0 +1,91 @@
+<p>Multi-agent systems usually get more of everything at once: more agents, more tokens, and more coordination between them. When the output improves, it is hard to tell which of the three did it.</p>
+
+<p>I built a harness that changes them separately and ran it 125 times on a task with an objective score: finding signals that predict S&amp;P 500 stock returns over the last hour of trading. Every run was scored twice, once on the data the agents worked with and once on 64 trading days that stayed sealed until all the searching was over.</p>
+
+<h2 id="findings">What I found</h2>
+<ul class="find">
+<li><b>More compute helps, at a falling rate.</b> From about 4 million to 236 million tokens per run, the out-of-sample score of a four-agent team grew to 1.6 times its starting level. These runs come from experiments whose settings differ in more than tokens.</li>
+<li><b>More agents help when they bring more tokens.</b> With the team’s total budget fixed, larger teams covered more ground and scored no higher.</li>
+<li><b>Sharing brought no gain.</b> Teams with a common library and a message board did no better out of sample than agents working alone.</li>
+<li><b>Teams with a ledger held their score on unseen data.</b> Sharing teams kept 54% of their development score on the sealed days. Teams that also had a program-kept ledger and a duplicate check kept 96%, from a lower development score.</li>
+<li><b>Hierarchy hurt.</b> A lead who planned for three engineers scored well below four free researchers.</li>
+</ul>
+<p>Most conditions have three runs, so I read these results as indicative.</p>
+
+{{fig:compute|More compute helps. Teams of independent GPT agents, with one agent (black) or four (teal). The horizontal axis is the tokens one run used, on an uneven scale. The first panel counts distinct signals that earn at least 2 bps/day on both the development data and the sealed days; the other two show the run’s score on each. Points are means over seeds and bars are standard errors. The points come from three experiments whose settings differ in more than tokens.}}
+
+<h2 id="task">The task</h2>
+<p>At 15:00 New York time, predict each S&amp;P 500 stock’s return from then to the close, using only data up to 14:59. An agent answers with <em>factors</em>: short Python functions that turn a day of market data into one number per stock. It comes up with an idea, writes the code, gets a score back, and decides what to try next.</p>
+<p>Everything after the code is fixed. The same model combines the factors, the same rule turns predictions into a dollar-neutral portfolio, and the score is the portfolio’s average daily return before trading costs, in basis points. The agents can move that number only by submitting better factors.</p>
+<p>This makes a good test bed for agent research. The problem is open-ended, the score comes from outside the agents, and because the data is ordered in time, a stretch of it can be locked away for one final exam.</p>
+
+<h2 id="ladder">A ladder of collaboration designs</h2>
+<p>To see what each form of teamwork contributes, I added one mechanism at a time, starting from agents that cannot see one another.</p>
+<dl class="ladder">
+<div><dt>L0</dt><dd><b>Independent.</b> Agents work alone and their factors are pooled at the end.</dd></div>
+<div><dt>L1</dt><dd><b>+ Factor library.</b> Everyone can see the factors already accepted.</dd></div>
+<div><dt>L2</dt><dd><b>+ Message board.</b> Agents can post to one another.</dd></div>
+<div><dt>L3</dt><dd><b>+ Ledger and duplicate check.</b> A program records every attempt and turns away near-copies of earlier factors.</dd></div>
+<div><dt>L4</dt><dd><b>L3 with a critic.</b> One of the four seats reviews instead of researching.</dd></div>
+<div><dt>L5</dt><dd><b>L3 with a lead.</b> One agent plans and assigns work to three engineers.</dd></div>
+</dl>
+
+<h2 id="size">Is it the agents or the tokens?</h2>
+<p>When each agent brings its own 1.8 million tokens, going from one to four raises the development score for all three models. On the sealed days, four agents beat one in 13 of 18 matched pairs. Sonnet’s average moves the other way there, and past four agents there is no consistent further gain.</p>
+
+{{fig:e1|Each agent has its own fixed budget, so a larger team also spends more. Scores in bps/day by model and team size; points are three-seed means and bars are standard errors.}}
+
+<p>The second experiment holds the team’s total at 28.8 million tokens and splits it among one, two, or four agents. The larger team no longer has a consistent advantage: on the sealed days, its average rises under one design (L1) and falls under the other two. More agents still find more distinct signals, and that wider coverage does not turn into a better final score.</p>
+
+{{fig:e3|The team’s total budget is fixed and divided among its agents. Open circles are single runs, solid points are their means, and bars are standard errors.}}
+
+<p>Put side by side, runs that used a similar number of tokens scored about the same whether one agent or four had spent them.</p>
+
+<h2 id="ledger">Which results hold up</h2>
+<p>The next experiment gives every team four seats and the same, much larger token budget, and compares designs. The sharing teams (L2) posted the highest development average, 6.7, and fell to 3.6 on the sealed days. With the ledger and duplicate check (L3), the score went from 4.9 to 4.7. Independent agents (L0) also held up well, at 5.6 and 4.9.</p>
+
+{{fig:ledger|Four designs at the same team size and budget, in bps/day. L0 independent, L2 sharing, L3 sharing with a ledger and duplicate check, L4 the same with a critic.}}
+
+<p>The logs show the mechanism doing its job. Sharing teams spent 28% of their accepted factors on signals they already had; the ledger cut that to 8%, and the number of distinct signals rose from 154 to 190 per run. The critic (L4) held its score too, with no clear gain over the ledger alone.</p>
+
+{{fig:repeats|What each design produced per run: factors accepted, the share that repeat a signal the run already had, and distinct signals.}}
+
+<h2 id="hierarchy">A lead and three engineers</h2>
+<p>The lead–engineer team scored about half as much as free researchers on the development data, and it was lowest on the sealed days as well. It spent over 90% of its budget and produced plenty of factors, so a lack of output does not explain the gap.</p>
+
+{{fig:hierarchy|Free researchers (L3), the same team given a pack of papers to read, and a lead–engineer team with the same pack (L5 v2, the second version of this design), in bps/day.}}
+
+<p>The logs suggest a reason. Among free researchers, 76% of factors build on an earlier one. In the lead–engineer team, 22% do. Engineers worked through the cards they were given and seldom went back to improve what had already shown promise. Several things change together in this design, so I take this as a lead for the next experiment. The reading pack did not help either.</p>
+<p>I also tried mixing two models in one team. It beat both single-model teams on development data, and not on the sealed days.</p>
+
+<h2 id="signals">What the agents keep finding</h2>
+<p>Across all 125 runs, the agents found 542 distinct signals that held up on the sealed days. Three of them turn up in more than half the runs, whatever the model or design. At the other end, 437 were found by a single run, and most of those came from the runs with the largest budgets. Nearly every run reaches the same small core, and with more compute each one wanders further from it in its own direction.</p>
+
+{{fig:sheet|Which run found which signal. Each row is a run and each column is a signal, with the most widely found on the left. A mark is dark if the run’s best version of the signal was strong on the development data, and pale if it was weaker. E1 fixes the budget per agent, E3 fixes it per team, and E4 compares designs at the largest budget.}}
+
+<h2 id="harness">The harness</h2>
+<p>I call the framework AlphaLadder. It is about 11,000 lines of Python with 312 automated tests, and it follows one rule: anything that must hold every time is enforced by a program, and everything that takes judgment is left to the model.</p>
+
+{{fig:modules|The dashed box is the LLM agent, the only part the framework does not fix. Agents reach the pipeline only through the tool interface, and sealed scoring happens once, after the search has ended.}}
+
+<p>In practice that meant three things:</p>
+<ul>
+<li><b>Agents never touch the data directly.</b> A factor receives a view cut off at the decision time, and runs in a sandbox with no network.</li>
+<li><b>Tokens are metered.</b> Comparisons at equal compute depend on it, and sessions are cut off when the budget runs out.</li>
+<li><b>The final exam is taken once.</b> The sealed days sat on a separate machine, and the decision rules were registered before they were unsealed.</li>
+</ul>
+<p>Moving to another research task means replacing the data interface and the evaluator. The scheduling, budgets, collaboration rules, and records stay as they are.</p>
+
+<h2 id="limits">How far this goes</h2>
+<p>This is one task in one market period. Most conditions have three runs, the sealed window is 64 trading days, and the collaboration experiments mostly use GPT. The window was also kind to simple strategies: a ten-factor reference set earned 4.4 bps/day on it, more than three times its development score. Scores are before trading costs.</p>
+<p>The first thing I want to do next is score the same runs on a longer window. After that, I would test a hierarchy in which the lead still plans and the engineers are free to iterate.</p>
+
+<h2 id="cite">Paper and citation</h2>
+<p>The <a href="paper.pdf">paper</a> has the full design, every comparison, the registered decision rules, and the references.</p>
+<pre><code>@misc{qiao2026scaling,
+  title  = {Scaling {LLM} Agent Harnesses for Alpha Factor Mining:
+            An Empirical Study},
+  author = {Qiao, Changhe},
+  year   = {2026},
+  note   = {Preprint}
+}</code></pre>

@@ -1,0 +1,7 @@
+{
+  "title": "Do bigger teams of LLM agents do better research?",
+  "summary": "125 runs on one quantitative research task, changing team size, compute, and collaboration one at a time.",
+  "date": "2026-12-16",
+  "code": "https://github.com/changheqiao/AlphaLadder",
+  "files": ["paper.pdf"]
+}
