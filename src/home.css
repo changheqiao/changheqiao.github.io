@@ -1,0 +1,33 @@
+.say{font-size:23px;line-height:1.45;margin:0 0 16px;text-wrap:pretty}
+.stage{display:none;width:100%;height:auto;margin:36px 0 0}
+.stage.live{display:block}
+.stage circle{fill:var(--teal)}
+.stage circle.lead{fill:var(--claret)}
+.stage.run circle{transition:transform .8s cubic-bezier(.3,.7,.2,1),opacity .5s,fill .5s}
+.stage line{stroke:var(--mute);stroke-width:1.5;opacity:0}
+.stage.run line{transition:opacity .3s}
+.stage.run.spin circle{transition:opacity .5s,fill .5s}
+.stage path{fill:none;stroke:var(--teal);stroke-width:2;opacity:0}
+.stage.run path{transition:opacity .4s}
+.stage.run.spin line,.stage.run.spin path{transition:none}
+svg.stage text{font:700 13px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;fill:var(--mute)}
+.steps{list-style:none;padding:0;margin:10px 0 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+.steps li{margin:0;display:flex;flex-direction:column;justify-content:flex-end}
+.steps .tread{border-bottom:3px solid var(--teal);padding:0 16px 12px 0;transition:border-color .3s}
+.steps li+li .tread{padding-left:14px}
+.steps i{display:block;border-left:3px solid var(--teal)}
+.steps li:nth-child(1) i{display:none}
+.steps li:nth-child(2) i{height:54px}
+.steps li:nth-child(3) i{height:54px;margin-bottom:54px}
+.steps .next .tread{border-color:var(--mute);border-bottom-style:dashed}
+.steps .next i{border-color:var(--mute);border-left-style:dashed}
+.steps .n{font:700 13px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);margin:0 0 6px;transition:color .3s}
+.steps .n span{color:var(--mute);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;margin-left:6px;letter-spacing:.04em}
+.steps .next .n{color:var(--mute)}
+.steps li.on .n{color:var(--claret)}
+.steps li.on .tread{border-color:var(--claret)}
+.steps h3{font:700 18px/1.3 var(--sans);margin:0 0 6px;text-wrap:balance}
+.steps p{font:15px/1.45 var(--sans);color:var(--mute);margin:0}
+.loop{font:15px/1.5 var(--sans);color:var(--mute);margin:0 0 8px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr);margin-top:14px}.steps i{display:none!important}.steps .tread,.steps li+li .tread{border-bottom:0;border-left:3px solid var(--teal);padding:2px 0 2px 14px;margin-bottom:18px}.steps .next .tread{border-left-style:dashed;border-color:var(--mute)}.steps li.on .tread{border-color:var(--claret)}}
+@media(prefers-reduced-motion:reduce){.stage.run circle,.stage.run line,.stage.run path,.steps .tread,.steps .n{transition:none}}

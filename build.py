@@ -22,11 +22,28 @@ ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0
         "fill='none' stroke='%230b7480' stroke-width='2.5'/%3E%3C/svg%3E")
 CONTACT = ('<a href="https://github.com/changheqiao">GitHub</a> · '
            '<a href="mailto:changheqiao@gmail.com">changheqiao@gmail.com</a>')
+# The home page's header: one sentence, and the line of work as three steps under a small animation
+# (src/home.js draws it, src/home.css styles it; only the home page carries them).
+STATEMENT = ("I study how teams of AI agents do research: what happens as they scale, how to organize them, "
+             "and how they might improve themselves.")
+STEPS = [   # label, question, what was found, the post's folder ("" for work not done yet)
+    ("Scale", "Do bigger teams do better research?",
+     "More compute helped, at a falling rate. More agents helped only when they brought more tokens.", "alphaladder"),
+    ("Organize", "Which way of organizing a team works?",
+     "No design clearly beat a flat team. The bad ones fell far behind.", "agent-teams"),
+    ("Improve", "Can a team improve its own organization?",
+     "What rules let a team change itself and end up better?", ""),
+]
+STAGE = ('<svg class="stage" id="stage" viewBox="0 0 680 170" role="img" aria-label="Agents multiply, arrange themselves '
+         'into a team, and the team grows on its own into a double helix.">'
+         '<text id="phase" x="0" y="13"></text><g id="links"></g><g id="dots"></g></svg>')
+LOOP = ('The third step is the loop that the <a href="https://www.anthropic.com/institute/scaling-agents">'
+        'Anthropic Institute</a> calls agent team self-improvement.')
 
 
-def page(title, about, kind, body):
+def page(title, about, kind, body, extra=""):
     title, about = html.escape(title), html.escape(about)
-    style = (SRC / "style.css").read_text(encoding="utf-8")
+    style = (SRC / "style.css").read_text(encoding="utf-8") + extra
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -113,8 +130,20 @@ def main():
     items = "".join(
         f'<li><p class="when">{m["shown"]}</p><h3><a href="{m["name"]}/">{html.escape(m["title"])}</a></h3>'
         f'<p>{html.escape(m["summary"])}</p></li>\n' for m in posts)
-    home = f'<header>\n<h1>{NAME}</h1>\n<p class="by">{CONTACT}</p>\n</header>\n<h2>Writing</h2>\n<ul class="posts">\n{items}</ul>\n'
-    (ROOT / "index.html").write_text(page(NAME, f"{NAME}: research and writing.", "website", home), encoding="utf-8")
+    names = {m["name"] for m in posts}
+    steps = ""
+    for i, (label, question, found, name) in enumerate(STEPS, start=1):
+        assert not name or name in names, name
+        head = f'<a href="{name}/">{html.escape(question)}</a>' if name else html.escape(question)
+        tag = "" if name else " <span>Next</span>"
+        steps += (f'<li class="{"" if name else "next"}"><div class="tread"><p class="n">{i:02} · {label}{tag}</p>'
+                  f'<h3>{head}</h3><p>{html.escape(found)}</p></div><i></i></li>\n')
+    home = (f'<header>\n<h1>{NAME}</h1>\n<p class="say">{html.escape(STATEMENT)}</p>\n<p class="by">{CONTACT}</p>\n</header>\n'
+            f'{STAGE}\n<ol class="steps">\n{steps}</ol>\n<p class="loop">{LOOP}</p>\n'
+            f'<h2>Writing</h2>\n<ul class="posts">\n{items}</ul>\n'
+            f'<script>\n{(SRC / "home.js").read_text(encoding="utf-8")}</script>\n')
+    (ROOT / "index.html").write_text(page(NAME, f"{NAME}: research and writing.", "website", home,
+                                          (SRC / "home.css").read_text(encoding="utf-8")), encoding="utf-8")
     (ROOT / ".nojekyll").write_text("")
     print(f"{len(posts)} post(s): " + ", ".join(m["name"] for m in posts))
 
