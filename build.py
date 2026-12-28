@@ -4,6 +4,8 @@ A post is a folder src/posts/<name>/ with
     post.json   title, summary, date, code (link, or empty), files (copied beside the page)
     body.html   the text; {{fig:NAME|caption}} places a figure from figures.json
     figures.json, and the files named in post.json
+A post whose post.json has "page" is a finished page of its own: that file is served as it is, and
+only title, summary and date are read, for the home page.
 It is served at /<name>/. The home page lists every post, newest first.
 """
 import datetime
@@ -80,6 +82,11 @@ def build_post(folder):
     meta = json.loads((folder / "post.json").read_text(encoding="utf-8"))
     date = datetime.date.fromisoformat(meta["date"])
     meta |= {"name": folder.name, "shown": f"{date:%B} {date.year}"}
+    if "page" in meta:
+        out = ROOT / folder.name
+        out.mkdir(exist_ok=True)
+        shutil.copyfile(folder / meta["page"], out / "index.html")
+        return meta
     body = place_figures((folder / "body.html").read_text(encoding="utf-8"), folder)
     links = []
     if "paper.pdf" in meta["files"]:
